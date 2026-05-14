@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
     nombre TEXT,
     apellido TEXT,
     email TEXT,
-    telefono TEXT
+    telefono TEXT,
+    password TEXT
 )
 `);
 
