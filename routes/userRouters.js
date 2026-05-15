@@ -1,27 +1,16 @@
 const express = require('express');
 const router = express.Router();
 
-const {
-    getAllUsers,
-    getUser,
-    createUser,
-    updateUser,
-    deleteUser
-} = require('../controllers/userController');
+const { verifyToken } = require('../middlewares/authMiddleware');
+const controller = require('../controllers/userController');
 
-// obtener usuarios
-router.get('/', getAllUsers);
+// 🔓 register sin token
+router.post('/', controller.createUser);
 
-// obtener uno
-router.get('/:id', getUser);
-
-// crear usuario
-router.post('/', createUser);
-
-// actualizar usuario
-router.put('/:id', updateUser);
-
-// eliminar usuario
-router.delete('/:id', deleteUser);
+// 🔐 protegidas
+router.get("/", verifyToken, controller.getAllUsers);
+router.get("/:id", verifyToken, controller.getUser);
+router.put("/:id", verifyToken, controller.updateUser);
+router.delete("/:id", verifyToken, controller.deleteUser);
 
 module.exports = router;

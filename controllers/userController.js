@@ -1,30 +1,20 @@
-const mongoService = require('../services/userService');
 const sqliteService = require('../services/userServiceSqlite');
-// para sql o mongo
 
-const useMongo = false; // 👈 cambia aquí: true = Mongo / false = SQLite
 
 // GET ALL
 exports.getAllUsers = async (req, res) => {
     try {
-        const service = useMongo ? mongoService : sqliteService;
-        const users = await service.getAll();
+        const users = await sqliteService.getAll();
         res.json({ users });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 };
 
-// GET BY ID
+// GET ONE
 exports.getUser = async (req, res) => {
     try {
-        const service = useMongo ? mongoService : sqliteService;
-        const user = await service.filterById(req.params.id);
-
-        if (!user) {
-            return res.status(404).json({ message: "Usuario no encontrado" });
-        }
-
+        const user = await sqliteService.filterById(req.params.id);
         res.json(user);
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -33,11 +23,29 @@ exports.getUser = async (req, res) => {
 
 // CREATE
 exports.createUser = async (req, res) => {
-    try {
-        const service = useMongo ? mongoService : sqliteService;
-        await service.create(req.body);
+    const { nombre, apellido, email, telefono, password } = req.body;
 
-        res.status(201).send("Usuario Registrado");
+    // VALIDACIÓN TELÉFONO
+    if (!/^\d{9}$/.test(telefono)) {
+        return res.status(400).json({
+            message: "El teléfono debe tener exactamente 9 dígitos"
+        });
+    }
+
+    try {
+        const result = await sqliteService.create({
+            nombre,
+            apellido,
+            email,
+            telefono,
+            password
+        });
+
+        res.status(201).json({
+            message: "Usuario registrado",
+            id: result
+        });
+
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -45,16 +53,18 @@ exports.createUser = async (req, res) => {
 
 // UPDATE
 exports.updateUser = async (req, res) => {
+    const { telefono } = req.body;
+
+    // 🔥 VALIDACIÓN TAMBIÉN AQUÍ
+    if (!/^\d{9}$/.test(telefono)) {
+        return res.status(400).json({
+            message: "El teléfono debe tener exactamente 9 dígitos"
+        });
+    }
+
     try {
-        const service = useMongo ? mongoService : sqliteService;
-
-        const user = await service.filterById(req.params.id);
-        if (!user) {
-            return res.status(404).json({ message: "Usuario no encontrado" });
-        }
-
-        await service.update(req.params.id, req.body);
-        res.send("Usuario actualizado");
+        await sqliteService.update(req.params.id, req.body);
+        res.json({ message: "Usuario actualizado" });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -63,15 +73,8 @@ exports.updateUser = async (req, res) => {
 // DELETE
 exports.deleteUser = async (req, res) => {
     try {
-        const service = useMongo ? mongoService : sqliteService;
-
-        const user = await service.filterById(req.params.id);
-        if (!user) {
-            return res.status(404).json({ message: "Usuario no encontrado" });
-        }
-
-        await service.delete(req.params.id);
-        res.send("Usuario eliminado");
+        await sqliteService.delete(req.params.id);
+        res.json({ message: "Usuario eliminado" });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

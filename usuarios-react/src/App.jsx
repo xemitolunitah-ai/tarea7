@@ -1,421 +1,292 @@
-import { useState, useEffect } from 'react';
-import './App.css';
+import { useState } from "react";
+import "./App.css";
 
 function App() {
 
-  // REGISTRO
-  const [nombre, setNombre] = useState('');
-  const [apellido, setApellido] = useState('');
-  const [telefono, setTelefono] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // =========================
+  // FORMULARIO REGISTRO
+  // =========================
+  const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  // LISTA USUARIOS
-  const [usuarios, setUsuarios] = useState([]);
-
+  // =========================
   // LOGIN
-  const [loginUsuario, setLoginUsuario] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
+  // =========================
+  const [loginUsuario, setLoginUsuario] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
 
-  // SESION
+  // =========================
+  // USUARIO LOGUEADO
+  // =========================
   const [usuarioLogueado, setUsuarioLogueado] = useState(null);
 
-  // MOSTRAR REGISTRO
+  // =========================
+  // CONTROL UI
+  // =========================
   const [mostrarRegistro, setMostrarRegistro] = useState(false);
 
-  // EDICION
-  const [modoEdicion, setModoEdicion] = useState(false);
-  const [idUsuarioEditando, setIdUsuarioEditando] = useState(null);
-
-  // CARGAR USUARIOS
-  useEffect(() => {
-    obtenerUsuarios();
-  }, []);
-
-  // OBTENER USUARIOS
-  const obtenerUsuarios = async () => {
-
-    try {
-
-      const respuesta = await fetch(
-        'http://localhost:3000/users'
-      );
-
-      const data = await respuesta.json();
-
-      setUsuarios(data.users);
-
-    } catch (error) {
-
-      console.log(error);
-    }
-  };
-
-  // GUARDAR USUARIO
+  // =========================
+  // REGISTER
+  // =========================
   const guardarUsuario = async () => {
 
-    if (
-      nombre.trim() === '' ||
-      apellido.trim() === '' ||
-      telefono.trim() === '' ||
-      email.trim() === '' ||
-      password.trim() === ''
-    ) {
-      alert('Complete todos los campos');
-      return;
-    }
-
-    const nuevoUsuario = {
-      nombre,
-      apellido,
-      telefono,
-      email,
-      password
-    };
-
     try {
 
-      await fetch('http://localhost:3000/users', {
-
-        method: 'POST',
-
-        headers: {
-          'Content-Type': 'application/json'
-        },
-
-        body: JSON.stringify(nuevoUsuario)
-      });
-
-      alert('Usuario registrado');
-
-      obtenerUsuarios();
-
-      limpiarFormulario();
-
-      setMostrarRegistro(false);
-
-    } catch (error) {
-
-      console.log(error);
-    }
-  };
-
-  // LOGIN
-  const iniciarSesion = () => {
-
-    const usuarioEncontrado = usuarios.find(
-      usuario =>
-        usuario.email === loginUsuario &&
-        usuario.password === loginPassword
-    );
-
-    if (usuarioEncontrado) {
-
-      alert('Bienvenido ' + usuarioEncontrado.nombre);
-
-      setUsuarioLogueado(usuarioEncontrado);
-
-    } else {
-
-      alert('Correo o contraseña incorrectos');
-    }
-  };
-
-  // CERRAR SESION
-  const cerrarSesion = () => {
-
-    setUsuarioLogueado(null);
-
-    setLoginUsuario('');
-    setLoginPassword('');
-  };
-
-  // ELIMINAR
-  const eliminarUsuario = async (id) => {
-
-    try {
-
-      await fetch(`http://localhost:3000/users/${id}`, {
-
-        method: 'DELETE'
-      });
-
-      obtenerUsuarios();
-
-    } catch (error) {
-
-      console.log(error);
-    }
-  };
-
-  // EDITAR
-  const editarUsuario = (usuario) => {
-
-    setNombre(usuario.nombre);
-    setApellido(usuario.apellido);
-    setTelefono(usuario.telefono);
-    setEmail(usuario.email);
-    setPassword(usuario.password);
-
-    setModoEdicion(true);
-
-    setIdUsuarioEditando(usuario._id || usuario.id);
-
-    setMostrarRegistro(true);
-  };
-
-  // ACTUALIZAR
-  const actualizarUsuario = async () => {
-
-    const usuarioActualizado = {
-      nombre,
-      apellido,
-      telefono,
-      email,
-      password
-    };
-
-    try {
-
-      await fetch(
-        `http://localhost:3000/users/${idUsuarioEditando}`,
+      const res = await fetch(
+        "http://localhost:3000/auth/register",
         {
-
-          method: 'PUT',
-
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json'
+            "Content-Type": "application/json"
           },
-
-          body: JSON.stringify(usuarioActualizado)
+          body: JSON.stringify({
+            nombre,
+            apellido,
+            telefono,
+            email,
+            password
+          })
         }
       );
 
-      alert('Usuario actualizado');
+      const data = await res.json();
 
-      obtenerUsuarios();
+      if (!res.ok) {
+        alert(data.message || "Error al registrar");
+        return;
+      }
 
-      limpiarFormulario();
+      alert("Usuario registrado correctamente ✅");
 
-      setModoEdicion(false);
-
-      setIdUsuarioEditando(null);
+      limpiar();
 
       setMostrarRegistro(false);
 
     } catch (error) {
 
       console.log(error);
+
+      alert("Error servidor");
     }
   };
 
-  // CANCELAR
-  const cancelarEdicion = () => {
+  // =========================
+  // LOGIN JWT
+  // =========================
+  const login = async () => {
 
-    limpiarFormulario();
+    try {
 
-    setModoEdicion(false);
+      const res = await fetch(
+        "http://localhost:3000/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            email: loginUsuario,
+            password: loginPassword
+          })
+        }
+      );
 
-    setIdUsuarioEditando(null);
+      const data = await res.json();
 
-    setMostrarRegistro(false);
+      // 🔥 MOSTRAR JWT
+   
+
+      if (data.token) {
+
+        // guardar token
+        localStorage.setItem("token", data.token);
+
+        // guardar usuario
+        setUsuarioLogueado(data.user);
+        obtenerDashboard();
+
+      } else {
+
+        alert(data.message);
+      }
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert("Error servidor");
+    }
   };
 
-  // LIMPIAR
-  const limpiarFormulario = () => {
+  const obtenerDashboard = async () => {
 
-    setNombre('');
-    setApellido('');
-    setTelefono('');
-    setEmail('');
-    setPassword('');
+  const token = localStorage.getItem("token");
+
+  const res = await fetch(
+    "http://localhost:3000/dashboard",
+    {
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    }
+  );
+
+  const data = await res.json();
+
+  console.log("DASHBOARD:");
+  console.log(data);
+};
+  // =========================
+  // LOGOUT
+  // =========================
+  const logout = () => {
+
+    localStorage.removeItem("token");
+
+    setUsuarioLogueado(null);
+  };
+
+  // =========================
+  // LIMPIAR
+  // =========================
+  const limpiar = () => {
+
+    setNombre("");
+    setApellido("");
+    setTelefono("");
+    setEmail("");
+    setPassword("");
   };
 
   return (
-
     <div className="contenedor">
 
       <h1>Sistema de Usuarios</h1>
 
-      {
-        !usuarioLogueado ? (
+      {/* ========================= */}
+      {/* LOGIN */}
+      {/* ========================= */}
+      {!usuarioLogueado && !mostrarRegistro && (
 
-          <>
-            {
-              !mostrarRegistro ? (
+        <div className="formulario">
 
-                <div className="formulario">
+          <h2>Login</h2>
 
-                  <h2>Iniciar Sesión</h2>
+          <input
+            type="email"
+            placeholder="Email"
+            value={loginUsuario}
+            onChange={(e) => setLoginUsuario(e.target.value)}
+          />
 
-                  <input
-                    type="email"
-                    placeholder="Correo electrónico"
-                    value={loginUsuario}
-                    onChange={(e) => setLoginUsuario(e.target.value)}
-                  />
+          <input
+            type="password"
+            placeholder="Password"
+            value={loginPassword}
+            onChange={(e) => setLoginPassword(e.target.value)}
+          />
 
-                  <input
-                    type="password"
-                    placeholder="Contraseña"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                  />
+          <button onClick={login}>
+            Entrar
+          </button>
 
-                  <button onClick={iniciarSesion}>
-                    Iniciar Sesión
-                  </button>
+          <button onClick={() => setMostrarRegistro(true)}>
+            Registrar
+          </button>
 
-                  <button
-                    className='cancelButton'
-                    onClick={() => setMostrarRegistro(true)}
-                  >
-                    Registrar Usuario
-                  </button>
+        </div>
+      )}
 
-                </div>
+      {/* ========================= */}
+      {/* REGISTRO */}
+      {/* ========================= */}
+      {mostrarRegistro && (
 
-              ) : (
+        <div className="formulario">
 
-                <div className="formulario">
+          <h2>Registrar Usuario</h2>
 
-                  <h2>
-                    {
-                      modoEdicion
-                        ? 'Editar Usuario'
-                        : 'Registrar Usuario'
-                    }
-                  </h2>
+          <input
+            placeholder="Nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+          />
 
-                  <input
-                    type="text"
-                    placeholder="Nombre"
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                  />
+          <input
+            placeholder="Apellido"
+            value={apellido}
+            onChange={(e) => setApellido(e.target.value)}
+          />
 
-                  <input
-                    type="text"
-                    placeholder="Apellido"
-                    value={apellido}
-                    onChange={(e) => setApellido(e.target.value)}
-                  />
+          <input
+            placeholder="Teléfono"
+            value={telefono}
+            onChange={(e) => {
 
-                  <input
-                    type="number"
-                    placeholder="Telefono"
-                    value={telefono}
-                    onChange={(e) => setTelefono(e.target.value)}
-                  />
+              let value = e.target.value;
 
-                  <input
-                    type="email"
-                    placeholder="Correo electrónico"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
+              // solo números
+              value = value.replace(/\D/g, "");
 
-                  <input
-                    type="password"
-                    placeholder="Contraseña"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
+              // máximo 9 dígitos
+              value = value.slice(0, 9);
 
-                  <button
-                    onClick={
-                      modoEdicion
-                        ? actualizarUsuario
-                        : guardarUsuario
-                    }
-                  >
-                    {
-                      modoEdicion
-                        ? 'Actualizar Usuario'
-                        : 'Guardar Usuario'
-                    }
-                  </button>
+              setTelefono(value);
+            }}
+          />
 
-                  <button
-                    className='cancelButton'
-                    onClick={cancelarEdicion}
-                  >
-                    Volver
-                  </button>
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-                </div>
-              )
-            }
-          </>
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
-        ) : (
+          <button onClick={guardarUsuario}>
+            Guardar
+          </button>
 
-          <div className="lista">
+          <button onClick={() => setMostrarRegistro(false)}>
+            Volver
+          </button>
 
-            <h2>
-              Bienvenido {usuarioLogueado.nombre}
-            </h2>
+        </div>
+      )}
 
-            <button
-              className='cancelButton'
-              onClick={cerrarSesion}
-            >
-              Cerrar Sesión
-            </button>
+      {/* ========================= */}
+      {/* DASHBOARD */}
+      {/* ========================= */}
+      {usuarioLogueado && (
 
-            <h2>Lista de Usuarios</h2>
+        <div className="dashboard">
 
-            {
-              usuarios.length === 0 ? (
-                <p>No hay usuarios registrados.</p>
-              ) : (
+          <h2>
+            Bienvenido {usuarioLogueado.nombre}
+          </h2>
 
-                usuarios.map((usuario) => (
+          <button onClick={logout}>
+            Logout
+          </button>
 
-                  <div
-                    key={usuario._id || usuario.id}
-                    className="card-usuario"
-                  >
+          <h3>Dashboard Principal</h3>
 
-                    <p>
-                      <strong>Nombre:</strong> {usuario.nombre}
-                    </p>
+          <p>
+            Bienvenido al sistema✅
+          </p>
 
-                    <p>
-                      <strong>Apellido:</strong> {usuario.apellido}
-                    </p>
 
-                    <p>
-                      <strong>Telefono:</strong> {usuario.telefono}
-                    </p>
-
-                    <p>
-                      <strong>Email:</strong> {usuario.email}
-                    </p>
-
-                    <button
-                      className='deleteButton'
-                      onClick={() =>
-                        eliminarUsuario(usuario._id || usuario.id)
-                      }
-                    >
-                      Eliminar
-                    </button>
-
-                    <button
-                      onClick={() => editarUsuario(usuario)}
-                    >
-                      Editar
-                    </button>
-
-                  </div>
-                ))
-              )
-            }
-
-          </div>
-        )
-      }
+        </div>
+      )}
 
     </div>
   );

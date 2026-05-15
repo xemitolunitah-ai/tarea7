@@ -1,25 +1,48 @@
-const express = require('express');
-const cors = require('cors');
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
+
+const dashboardRoutes = require("./dashboard/dashboardRoutes");
+
+// RUTAS
+const userRoutes = require("./routes/userRouters");
+const authRoutes = require("./routes/authRouters");
+
+// SQLITE
+require("./database/sqliteConnection");
+
+dotenv.config();
 
 const app = express();
 
-const userRouters = require('./routes/userRouters');
-const connection = require('./database/connection');
+// =========================
+// MIDDLEWARES
+// =========================
+app.use(cors());
 
-// CORS
-app.use(cors({
-    origin: "http://localhost:5173"
-}));
-// LEER JSON
 app.use(express.json());
 
-app.get('/', (req, res) => {
-    res.send('Servidor creado con Express.js');
+// =========================
+// RUTAS
+// =========================
+app.use("/users", userRoutes);
+
+app.use("/auth", authRoutes);
+
+app.use("/dashboard", dashboardRoutes);
+
+// =========================
+// TEST SERVER
+// =========================
+app.get("/", (req, res) => {
+    res.send("API funcionando 🚀");
 });
 
-// RUTAS
-app.use('/users', userRouters);
+// =========================
+// START SERVER
+// =========================
+const PORT = 3000;
 
-app.listen(3000, () => {
-    console.log('Servidor corriendo en puerto 3000');
+app.listen(PORT, () => {
+    console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);
 });

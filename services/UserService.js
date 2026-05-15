@@ -1,31 +1,27 @@
-const User=require('../models/userModel')
+const User = require('../models/userModel');
 
-class UserService{
-    
+class UserService {
 
-        async getAll(){
-            const users=await User.find({})
-            return users
-        }
+    async getAll() {
+        return await User.find({});
+    }
 
-        async  filterById(){
-            const users=await User.findOne({_id:id})
-            return users
-        }
+    async getById(id) {
+        return await User.findById(id);
+    }
 
-        async create(data){
-            const user = new User(data);
-            return await user.save();
-        }
+    async create(data) {
+        const user = new User(data);
+        return await user.save();
+    }
 
-        async update(id,data){
-            return await User.findByIdAndUpdate({_id:id},data)
-        }
+    async update(id, data) {
+        return await User.findByIdAndUpdate(id, data, { new: true });
+    }
 
-        async delete (id){
-            return await User.findByIdAndDelete({id:id},data)
-        }
-
+    async delete(id) {
+        return await User.findByIdAndDelete(id);
+    }
 }
 
-module.exports=UserService
+module.exports = UserService;
